@@ -53,3 +53,16 @@ html[data-theme="dark"] .nemo-footer .footer-brand .brand-light{display:none}
 html[data-theme="dark"] .nemo-footer .footer-brand .brand-dark{display:block}
 .nemo-footer .footer-brand>span{border-left:1px solid var(--line);padding-left:9px;font-size:10px;font-weight:700;letter-spacing:1.5px;line-height:1.3}
 @media(max-width:380px){dialog#address-search-panel{width:100%;border-radius:0;border-left:0;border-right:0}}
+/* Match the section navigation shared by NEMO's public pages. */
+.section-rail{left:15px;top:50%;transform:translateY(-50%);z-index:75;gap:8px;color:#fff;mix-blend-mode:difference}
+.section-rail a{position:relative;display:flex;align-items:center;gap:8px;min-height:23px;width:78px;padding:0;font-size:11px;line-height:1.4;color:inherit}
+.section-rail i,.section-rail a.active i{display:block;flex-shrink:0;width:11px;height:1px;background:currentColor;opacity:.3;transition:width .25s,opacity .25s}
+.section-rail span{position:static;left:auto;opacity:0;transform:translateX(-4px);transition:opacity .25s,transform .25s;white-space:nowrap;background:none;border-radius:0;padding:0;font-size:inherit;letter-spacing:normal;color:inherit}
+.section-rail a[aria-current] i{width:18px;opacity:1}
+.section-rail a[aria-current] span,.section-rail a:hover span,.section-rail a:focus-visible span{opacity:1;transform:none}
+.section-rail a:hover i,.section-rail a:focus-visible i{opacity:1}
+html[data-theme] .section-rail i,html[data-theme] .section-rail a.active i{background:currentColor}
+html[data-theme] .section-rail span{background:none;color:inherit}
+@media(max-width:1250px){.section-rail{left:8px}.section-rail a{width:22px}.section-rail span{position:absolute;left:26px;pointer-events:none}.section-rail a[aria-current] span{opacity:0}.section-rail a:hover span,.section-rail a:focus-visible span{opacity:1}}
+@media(max-width:700px){.section-rail{display:none}}
+@media(prefers-reduced-motion:reduce){.section-rail i,.section-rail span{transition:none}}

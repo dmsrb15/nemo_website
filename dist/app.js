@@ -23,7 +23,6 @@ function selectService(index){
  selectedService=index;
  $$('.selector-option').forEach((item,i)=>{item.classList.toggle('is-active',i===index);$('[data-service-select]',item).setAttribute('aria-expanded',String(i===index));$('.selector-detail',item).hidden=i!==index;});
  const art=$('#selector-art');art.className='atlas '+serviceChoices[index][2];art.setAttribute('aria-label',serviceChoices[index][1]+' 공간 일러스트');
- $('#selector-image-caption').textContent=['취향과 생활을 담는 집','브랜드를 담는 공간','집중과 협업을 연결하는 오피스','짧은 만남을 오래 남기는 공간'][index];
 }
 function updateServiceSelector(scene){
  const section=$('.service-selector');if(reduce.matches){section.removeAttribute('style');section.inert=false;return;}
