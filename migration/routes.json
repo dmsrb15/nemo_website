@@ -6,29 +6,142 @@
     },
     {
       "source": "/interior/portfolio",
-      "destination": "/api/support?__nemo_interior=public&type=portfolio"
+      "destination": "/api/community?__nemo_interior=public&type=portfolio&__nemo_dispatch=root.support"
     },
     {
       "source": "/interior/portfolio.html",
-      "destination": "/api/support?__nemo_interior=public&type=portfolio"
+      "destination": "/api/community?__nemo_interior=public&type=portfolio&__nemo_dispatch=root.support"
     },
     {
       "source": "/interior/story",
-      "destination": "/api/support?__nemo_interior=public&type=news"
+      "destination": "/api/community?__nemo_interior=public&type=news&__nemo_dispatch=root.support"
     },
     {
       "source": "/interior/story.html",
-      "destination": "/api/support?__nemo_interior=public&type=news"
+      "destination": "/api/community?__nemo_interior=public&type=news&__nemo_dispatch=root.support"
     },
     {
       "source": "/interior/:page(about|residential|commercial|office|popup|branding|styling|portfolios|newsroom|inquiry)",
       "destination": "/interior/:page.html"
+    },
+    {
+      "source": "/api/auth",
+      "destination": "/api/account?__nemo_dispatch=root.auth"
+    },
+    {
+      "source": "/tools/api/auth",
+      "destination": "/api/account?__nemo_dispatch=tools.auth"
+    },
+    {
+      "source": "/api/member",
+      "destination": "/api/account?__nemo_dispatch=root.member"
+    },
+    {
+      "source": "/tools/api/member",
+      "destination": "/api/account?__nemo_dispatch=tools.member"
+    },
+    {
+      "source": "/api/checkout",
+      "destination": "/api/payments?__nemo_dispatch=root.checkout"
+    },
+    {
+      "source": "/tools/api/checkout",
+      "destination": "/api/payments?__nemo_dispatch=tools.checkout"
+    },
+    {
+      "source": "/api/package-checkout",
+      "destination": "/api/payments?__nemo_dispatch=root.package-checkout"
+    },
+    {
+      "source": "/tools/api/package-checkout",
+      "destination": "/api/payments?__nemo_dispatch=tools.package-checkout"
+    },
+    {
+      "source": "/api/payment-test",
+      "destination": "/api/payments?__nemo_dispatch=root.payment-test"
+    },
+    {
+      "source": "/tools/api/payment-test",
+      "destination": "/api/payments?__nemo_dispatch=tools.payment-test"
+    },
+    {
+      "source": "/api/renewals",
+      "destination": "/api/payments?__nemo_dispatch=root.renewals"
+    },
+    {
+      "source": "/tools/api/renewals",
+      "destination": "/api/payments?__nemo_dispatch=tools.renewals"
+    },
+    {
+      "source": "/api/reviews",
+      "destination": "/api/community?__nemo_dispatch=root.reviews"
+    },
+    {
+      "source": "/tools/api/reviews",
+      "destination": "/api/community?__nemo_dispatch=tools.reviews"
+    },
+    {
+      "source": "/api/support",
+      "destination": "/api/community?__nemo_dispatch=root.support"
+    },
+    {
+      "source": "/tools/api/support",
+      "destination": "/api/community?__nemo_dispatch=tools.support"
+    },
+    {
+      "source": "/api/roadmap",
+      "destination": "/api/community?__nemo_dispatch=root.roadmap"
+    },
+    {
+      "source": "/tools/api/roadmap",
+      "destination": "/api/community?__nemo_dispatch=tools.roadmap"
+    },
+    {
+      "source": "/api/exit-survey",
+      "destination": "/api/community?__nemo_dispatch=root.exit-survey"
+    },
+    {
+      "source": "/tools/api/exit-survey",
+      "destination": "/api/community?__nemo_dispatch=tools.exit-survey"
+    },
+    {
+      "source": "/tools/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tools/api/:path*",
+      "destination": "/api/:path*"
+    },
+    {
+      "source": "/tools/v1/activate",
+      "destination": "/api/license?operation=activate"
+    },
+    {
+      "source": "/tools/v1/refresh",
+      "destination": "/api/license?operation=refresh"
+    },
+    {
+      "source": "/tools/:path*",
+      "destination": "/:path*"
+    },
+    {
+      "source": "/v1/activate",
+      "destination": "/api/license?operation=activate"
+    },
+    {
+      "source": "/v1/refresh",
+      "destination": "/api/license?operation=refresh"
     }
   ],
   "redirects": [
     {
       "source": "/interior",
       "destination": "/interior/",
+      "statusCode": 307
+    },
+    {
+      "source": "/tools",
+      "destination": "/tools/",
       "statusCode": 307
     },
     {
@@ -42,5 +155,10 @@
       "destination": "/interior/",
       "statusCode": 307
     }
-  ]
+  ],
+  "functions": {
+    "api/payments.js": {
+      "maxDuration": 300
+    }
+  }
 }
