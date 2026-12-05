@@ -22,7 +22,7 @@ names.push(...fs.readdirSync(path.join(assets,'services')).filter(name=>name.end
   });
   // The company page does not use CMS project data. Services still need it for their galleries.
   if(file.endsWith('.html')&&/data-page="about"/.test(text))text=text.replace(/<script\b[^>]*src="(?:\/api\/public\/content\.js|\/?content\.js)[^\"]*"[^>]*>\s*<\/script>/g,'');
-  text=text.replace(/(\b(?:href|src)="[^"?]+\.(?:css|js)\?v=)[^"\s]+/g,'$120261205-performance');
+  text=text.replace(/(\b(?:href|src)="[^"?]+\.(?:css|js)\?v=)[^"\s]+/g,'$120261206-shared');
   fs.writeFileSync(file,text);
  }
  for(const folder of [dist,path.join(root,'worker')])for(const name of fs.readdirSync(folder))if(/\.(?:html|css|js|mjs)$/.test(name))update(path.join(folder,name));

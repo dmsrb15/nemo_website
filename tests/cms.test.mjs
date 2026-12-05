@@ -5,7 +5,7 @@ const fixture=new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAA
 const basePayload={title:'테스트 포트폴리오',category:'주거',style:'모던',kind:'아파트',lead:'소개',intro:'공간 소개',points:['빛','동선'],isActual:true,sections:[['소제목','본문 내용입니다.','']],images:[],visual:''};
 test('CMS username login, bootstrap persistence, drafts, uploads and blocked registration',async()=>{
  const pepper='LOCAL-TEST-PEPPER-ONLY',salt=crypto.randomBytes(32).toString('base64url'),hash=crypto.pbkdf2Sync(crypto.createHmac('sha256',pepper).update(password).digest(),salt,100000,32,'sha256').toString('base64url');
- const mf=new Miniflare({modules:true,scriptPath:'dist/server/index.js',compatibilityDate:'2026-05-22',d1Databases:['DB'],r2Buckets:['BUCKET'],bindings:{CMS_PASSWORD_PEPPER:pepper,CMS_SETUP_OWNER_EMAIL:'owner@cms.test',CMS_INITIAL_USERNAME:username,CMS_INITIAL_PASSWORD_HASH:hash,CMS_INITIAL_PASSWORD_SALT:salt},serviceBindings:{ASSETS:async()=>new Response('<html><head></head><body>asset</body></html>',{headers:{'Content-Type':'text/html'}})}});
+ const mf=new Miniflare({modules:true,scriptPath:'dist/server/index.js',compatibilityDate:'2026-05-22',d1Databases:['DB'],r2Buckets:['BUCKET'],bindings:{CMS_PASSWORD_PEPPER:pepper,CMS_SETUP_OWNER_EMAIL:'owner@cms.test',CMS_INITIAL_USERNAME:username,CMS_INITIAL_PASSWORD_HASH:hash,CMS_INITIAL_PASSWORD_SALT:salt},serviceBindings:{ASSETS:async()=>new Response('<html><head><script src="/api/public/content.js" defer></script></head><body><div class="portfolio-grid"></div><div class="news-grid"></div>asset</body></html>',{headers:{'Content-Type':'text/html'}})}});
  try{
   const db=await mf.getD1Database('DB');for(const file of fs.readdirSync('drizzle').filter(n=>n.endsWith('.sql'))){const statements=fs.readFileSync(path.join('drizzle',file),'utf8').split('--> statement-breakpoint').map(s=>s.trim()).filter(Boolean);for(const sql of statements)await db.prepare(sql).run();}
   const req=(url,method='GET',body,headers={})=>mf.dispatchFetch(origin+url,{method,headers:{...(method==='GET'?{}:{Origin:origin,'Content-Type':'application/json'}),...headers},...(body===undefined?{}:{body:JSON.stringify(body)})});
@@ -14,6 +14,17 @@ test('CMS username login, bootstrap persistence, drafts, uploads and blocked reg
   assert.equal((await req('/api/admin/login','POST',{username,password},{Origin:'https://evil.test'})).status,403);
   const initial=await Promise.all([req('/api/admin/session'),req('/api/admin/session')]);for(const r of initial){const state=await r.json();assert.equal(state.configured,true);assert.equal(state.registrationAvailable,false);assert.equal(state.authenticated,false);assert.equal(state.username,undefined);}
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM cms_admin').first()).n,1);assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM cms_posts').first()).n,17);
+  for(const route of ['/portfolios','/newsroom']){
+   const page=await req(route),html=await page.text();
+   assert.equal(page.headers.get('Cache-Control'),'no-store');
+   assert.doesNotMatch(html,/<script[^>]+src="\/api\/public\/content\.js"/);
+   const inline=html.match(/<script[^>]*>(window\.NEMO_CONTENT=[\s\S]*?)<\/script>/)?.[1];
+   assert.ok(inline,'the page provides its own published snapshot');
+   const context={window:{}};vm.runInNewContext(inline,context);
+   assert.ok(context.window.NEMO_RAW.projects.length>0);
+   assert.equal(context.window.NEMO_CONTENT.projects.length,context.window.NEMO_RAW.projects.length);
+   assert.ok(html.includes(route==='/portfolios'?'portfolio.html?project=':'story.html?article='));
+  }
   assert.equal((await req('/api/admin/login','POST',{username,password:'wrong'})).status,401);
   let response=await req('/api/admin/login','POST',{username,password});assert.equal(response.status,200);let cookie=response.headers.get('Set-Cookie').split(';')[0],auth={Cookie:cookie};
   assert.equal((await req('/api/admin/landing')).status,401);

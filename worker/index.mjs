@@ -86,6 +86,7 @@ async function publicContent(env){
  return {projects:rows.results.filter(p=>p.type==='portfolio').map(p=>publicPayload(p.published)),stories:rows.results.filter(p=>p.type==='news').map(p=>publicPayload(p.published))};
 }
 function safeData(value){if(typeof value==='string')return escape(value).replace(/\n/g,'<br>');if(Array.isArray(value))return value.map(safeData);if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,safeData(v)]));return value;}
+function contentStateScript(content){return ('window.NEMO_CONTENT='+JSON.stringify(safeData(content))+';window.NEMO_RAW='+JSON.stringify(content)+';').replace(/</g,'\\u003c');}
 const visual=(key,alt)=>key.startsWith('/media/')?'<img decoding="async" src="'+escape(key)+'" alt="'+escape(alt)+'" loading="lazy">':key==='photo'?'<img decoding="async" src="assets/hero-20261205.webp" srcset="assets/hero-768-20261205.webp 768w, assets/hero-1280-20261205.webp 1280w, assets/hero-20261205.webp 1800w" sizes="100vw" alt="'+escape(alt)+'" loading="lazy">':['office','popup'].includes(key)?'<img decoding="async" class="office-image" src="assets/'+key+'-3d-20261205.webp" alt="'+escape(alt)+'" loading="lazy">':'<div class="cms-sprite '+escape(key)+'" role="img" aria-label="'+escape(alt)+'"></div>';
 function projectCard(p){return '<a class="portfolio-item" data-id="'+escape(p.id)+'" data-category="'+escape(p.category)+'" data-style="'+escape(p.style)+'" data-search="'+escape([p.title,p.category,p.style,p.kind,p.lead,p.price?.unit,p.price?.total,...p.points].join(' ').toLowerCase())+'" href="portfolio.html?project='+encodeURIComponent(p.id)+'"><div class="portfolio-cover">'+visual(p.visual,p.title)+'</div><div class="portfolio-caption"><h2>'+escape(p.title)+'</h2><span aria-hidden="true">↗</span></div><p>'+escape([...new Set([p.category,p.style,p.kind].filter(Boolean))].join(' · '))+'</p></a>';}
 function newsCard(p){return '<a class="news-card" data-news-category="'+escape(p.category)+'" href="story.html?article='+encodeURIComponent(p.id)+'"><div class="news-visual">'+visual(p.visual,p.title)+'</div><div class="news-card-copy"><span class="page-meta">'+escape(p.category+' · '+p.time+' 읽기')+'</span><h2>'+escape(p.title)+'</h2></div></a>';}
@@ -143,7 +144,7 @@ export default {async fetch(request,env){
    const id=path.split('/')[2];if(!await authenticated(request,env)&&!await env.DB.prepare("SELECT id FROM cms_posts WHERE status='published' AND published LIKE ? LIMIT 1").bind('%/media/'+id+'%').first())return new Response('Not found',{status:404});
    const file=await env.BUCKET.get(id);if(!file)return new Response('Not found',{status:404});return new Response(file.body,{headers:{'Content-Type':file.httpMetadata.contentType,'Cache-Control':'private,max-age=60','X-Content-Type-Options':'nosniff'}});
   }
-  if(path==='/content.js'||path==='/api/public/content.js'){const content=await publicContent(env);let script='window.NEMO_CONTENT='+JSON.stringify(safeData(content))+';window.NEMO_RAW='+JSON.stringify(content)+';';
+  if(path==='/content.js'||path==='/api/public/content.js'){const content=await publicContent(env);let script=contentStateScript(content);
    script+='(()=>{const grid=document.querySelector(".portfolio-grid");if(grid)grid.innerHTML='+JSON.stringify(content.projects.map(projectCard).join(''))+';if(document.body.dataset.page==="newsroom"){const news=document.querySelector(".news-grid");if(news)news.innerHTML='+JSON.stringify(content.stories.map(newsCard).join(''))+';const featured=document.querySelector(".news-feature-grid");if(featured)featured.innerHTML='+JSON.stringify(featuredNews(content))+';const count=document.querySelector("#news-count");if(count)count.textContent='+JSON.stringify(content.stories.length+'개의 이야기')+';}})();';
    return new Response(script,{headers:{'Content-Type':'application/javascript;charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
   if(path.startsWith('/api/'))return json({error:'찾을 수 없는 요청입니다.'},404);
@@ -152,9 +153,13 @@ export default {async fetch(request,env){
   if(response.ok&&/^\/assets\/(?:services\/)?[\w-]+-20261205\.webp$/.test(path)){
    response=new Response(response.body,response);response.headers.set('Cache-Control','private,max-age=31536000,immutable');
   }
+  if(response.ok&&/^\/assets\/fonts\/pretendard-1\.3\.9\/[\w-]+\.woff2$/.test(path)){
+   response=new Response(response.body,response);response.headers.set('Cache-Control','private,max-age=31536000,immutable');
+  }
   if(['/admin','/admin.html','/admin-preview','/admin-preview.html'].includes(path)){response=new Response(response.body,response);response.headers.set('Cache-Control','no-store');response.headers.set('X-Content-Type-Options','nosniff');response.headers.set('Content-Security-Policy',"default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; frame-src 'self' https://www.youtube-nocookie.com; connect-src 'self'; form-action 'self'; base-uri 'self'");return response;}
   if(['/portfolios','/portfolios.html','/newsroom','/newsroom.html'].includes(path)&&response.ok){
    const content=await publicContent(env),rewriter=new HTMLRewriter();
+   rewriter.on('script[src]',{element(e){const src=e.getAttribute('src')?.split('?')[0];if(['/api/public/content.js','/content.js','content.js'].includes(src)){e.removeAttribute('src');e.removeAttribute('defer');e.setInnerContent(contentStateScript(content),{html:true});}}});
    if(path.startsWith('/portfolios')){rewriter.on('.portfolio-grid',{element:e=>e.setInnerContent(content.projects.map(projectCard).join(''),{html:true})});rewriter.on('#portfolio-count',{element:e=>e.setInnerContent(content.projects.length+'개의 공간')});}
    else{rewriter.on('.news-grid',{element:e=>e.setInnerContent(content.stories.map(newsCard).join(''),{html:true})});rewriter.on('.news-feature-grid',{element:e=>e.setInnerContent(featuredNews(content),{html:true})});rewriter.on('#news-count',{element:e=>e.setInnerContent(content.stories.length+'개의 이야기')});}
    response=rewriter.transform(response);response=new Response(response.body,response);response.headers.set('Cache-Control','no-store');
