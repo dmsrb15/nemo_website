@@ -1,0 +1,24 @@
+html[data-theme="dark"] .editorial-kicker{color:var(--ui-muted)}
+html[data-theme="dark"] .editorial-index{color:var(--ui-muted)}
+html[data-theme="dark"] .company-hero>p{color:var(--ui-muted)}
+html[data-theme="dark"] .company-jump-links a,html[data-theme="dark"] .service-page-guide a{color:var(--ui-muted)}
+html[data-theme="dark"] .company-jump-links a:hover,html[data-theme="dark"] .service-page-guide a:hover{color:var(--ui-text)}
+html[data-theme="dark"] .company-cover figcaption{color:var(--ui-muted)}
+html[data-theme="dark"] .company-section p{color:var(--ui-muted)}
+html[data-theme="dark"] .company-business-grid>article{background:var(--ui-soft);border:1px solid var(--ui-border)}
+html[data-theme="dark"] .company-principles article{border-top:1px solid var(--ui-border)}
+html[data-theme="dark"] .company-estimate dl>div{border-top:1px solid var(--ui-border)}
+html[data-theme="dark"] .company-estimate dd{color:var(--ui-muted)}
+html[data-theme="dark"] .company-contact-grid article{border-top:1px solid var(--ui-border)}
+html[data-theme="dark"] .company-email{color:var(--ui-muted)}
+html[data-theme="dark"] .company-location{border-top:1px solid var(--ui-border)}
+html[data-theme="dark"] .service-page-guide{border-bottom:1px solid var(--ui-border)}
+html[data-theme="dark"] .editorial-section-heading>p{color:var(--ui-muted)}
+html[data-theme="dark"] .service-fit-list{border-top:1px solid var(--ui-border)}
+html[data-theme="dark"] .service-fit-list li{border-bottom:1px solid var(--ui-border)}
+html[data-theme="dark"] .service-scope-grid article{border-top:1px solid var(--ui-border)}
+html[data-theme="dark"] .service-scope-grid p{color:var(--ui-muted)}
+html[data-theme="dark"] .service-scope-note{background:var(--ui-soft)}
+html[data-theme="dark"] .service-scope-note p{color:var(--ui-muted)}
+html[data-theme="dark"] .service-preparation ul{color:var(--ui-muted)}
+html[data-theme="dark"] .service-preparation li{border-bottom:1px solid var(--ui-border)}

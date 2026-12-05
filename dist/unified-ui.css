@@ -4,6 +4,7 @@ html[data-theme="dark"]{--paper:#111;--ink:#eee;--muted:#b8b8b8;--line:#383838;-
 body,.subpage{background:var(--ui-surface);color:var(--ui-text)}
 .header,.header.at-end,.page-header{height:94px;padding:0 max(40px,calc((100% - 1080px)/2));gap:28px;justify-content:flex-start;background:var(--ui-surface)!important;border:0!important;box-shadow:none!important}
 .header::before,.page-header::before{display:none!important}
+html[data-theme="dark"] .header,html[data-theme="dark"] .header.at-end,html[data-theme="dark"] .page-header{background:var(--ui-surface)!important}
 .header nav,.header.at-end nav,.page-header nav{margin:0 0 0 auto;padding:0;gap:27px;font-size:15px;font-weight:500;line-height:1.5;background:transparent!important;flex:none}
 .header nav a[aria-current],.page-header nav a[aria-current],.services-trigger[aria-current]{font-weight:700;color:var(--ui-text)}
 .header nav a:hover,.page-header nav a:hover,.services-trigger:hover{color:var(--ui-muted)}
