@@ -3,6 +3,7 @@ import rich from '../dist/cms-richtext.js';
 import {extensions} from './extensions.mjs';
 import legacy from './legacy.mjs';
 import {readLanding,saveLanding} from './landing.mjs';
+import {pageMetadata,metadataTags,detailType} from './public-pages.mjs';
 const encoder=new TextEncoder(),COOKIE='__Host-nemo_admin',TTL=12*60*60*1000;
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const json=(value,status=200,extra={})=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...extra}});
@@ -157,12 +158,22 @@ export default {async fetch(request,env){
    response=new Response(response.body,response);response.headers.set('Cache-Control','private,max-age=31536000,immutable');
   }
   if(['/admin','/admin.html','/admin-preview','/admin-preview.html'].includes(path)){response=new Response(response.body,response);response.headers.set('Cache-Control','no-store');response.headers.set('X-Content-Type-Options','nosniff');response.headers.set('Content-Security-Policy',"default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; frame-src 'self' https://www.youtube-nocookie.com; connect-src 'self'; form-action 'self'; base-uri 'self'");return response;}
-  if(['/portfolios','/portfolios.html','/newsroom','/newsroom.html'].includes(path)&&response.ok){
-   const content=await publicContent(env),rewriter=new HTMLRewriter();
+  const listing=['/portfolios','/portfolios.html','/newsroom','/newsroom.html'].includes(path),detail=detailType(path);
+  const metaRoute=pageMetadata(request.url,path);
+  if((listing||detail||metaRoute)&&response.ok){
+   const content=listing||detail?await publicContent(env):null,rewriter=new HTMLRewriter();
+   let post,missing=false;
+   if(detail){const pool=detail==='portfolio'?content.projects:content.stories,key=detail==='portfolio'?'project':'article';post=url.searchParams.has(key)?pool.find(p=>p.id===url.searchParams.get(key)):pool[0];missing=!post;
+    rewriter.on(detail==='portfolio'?'#project-detail':'#story-detail',{element:e=>e.setInnerContent(post?render.render(post,detail,pool):'<div class="portfolio-empty"><h1>찾는 글이 없어요.</h1><p>글이 이동되었거나 현재 공개되지 않았어요.</p><a class="button yellow" href="'+(detail==='portfolio'?'portfolios.html':'newsroom.html')+'">전체 목록 보기 ↗</a></div>',{html:true})});
+   }
+   const meta=pageMetadata(request.url,path,{post,missing});
+   if(meta){rewriter.on('title',{element:e=>e.setInnerContent(meta.title)}).on('meta[name="description"],meta[property^="og:"],meta[name^="twitter:"],meta[name="robots"],link[rel="canonical"]',{element:e=>e.remove()}).on('head',{element:e=>e.append(metadataTags(meta),{html:true})});}
+   if(content){
    rewriter.on('script[src]',{element(e){const src=e.getAttribute('src')?.split('?')[0];if(['/api/public/content.js','/content.js','content.js'].includes(src)){e.removeAttribute('src');e.removeAttribute('defer');e.setInnerContent(contentStateScript(content),{html:true});}}});
    if(path.startsWith('/portfolios')){rewriter.on('.portfolio-grid',{element:e=>e.setInnerContent(content.projects.map(projectCard).join(''),{html:true})});rewriter.on('#portfolio-count',{element:e=>e.setInnerContent(content.projects.length+'개의 공간')});}
-   else{rewriter.on('.news-grid',{element:e=>e.setInnerContent(content.stories.map(newsCard).join(''),{html:true})});rewriter.on('.news-feature-grid',{element:e=>e.setInnerContent(featuredNews(content),{html:true})});rewriter.on('#news-count',{element:e=>e.setInnerContent(content.stories.length+'개의 이야기')});}
-   response=rewriter.transform(response);response=new Response(response.body,response);response.headers.set('Cache-Control','no-store');
+   else if(listing){rewriter.on('.news-grid',{element:e=>e.setInnerContent(content.stories.map(newsCard).join(''),{html:true})});rewriter.on('.news-feature-grid',{element:e=>e.setInnerContent(featuredNews(content),{html:true})});rewriter.on('#news-count',{element:e=>e.setInnerContent(content.stories.length+'개의 이야기')});}
+   }
+   response=rewriter.transform(response);response=new Response(response.body,{status:missing?404:response.status,headers:response.headers});response.headers.set('Cache-Control','no-store');if(missing)response.headers.set('X-Robots-Tag','noindex');
   }
   return response;
  }catch(error){if(!error.status)console.error('CMS request failed:',error.message);return json({error:error.status?error.message:'처리하지 못했습니다. 잠시 후 다시 시도해주세요.'},error.status||500);}
