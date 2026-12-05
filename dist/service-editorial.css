@@ -37,7 +37,7 @@
 .svc-project-visual{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;border-radius:20px;overflow:hidden;border:1px solid #e5e8e2;background:#f3f4f1}
 .svc-project-visual img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .65s cubic-bezier(.22,1,.36,1)}
 .svc-project-visual:has(.svc-project-sprite){aspect-ratio:1;padding:16px}
-.svc-project-sprite{display:block;width:100%;aspect-ratio:1;background-image:url('/assets/space-illustrations-transparent.png');background-size:200% 300%;background-repeat:no-repeat;transition:transform .65s cubic-bezier(.22,1,.36,1)}
+.svc-project-sprite{display:block;width:100%;aspect-ratio:1;background-image:url('/assets/space-illustrations-transparent-20261205.webp');background-size:200% 300%;background-repeat:no-repeat;transition:transform .65s cubic-bezier(.22,1,.36,1)}
 .svc-project-sprite[data-visual="a-home"]{background-position:0 0}.svc-project-sprite[data-visual="a-cafe"]{background-position:100% 0}.svc-project-sprite[data-visual="a-estimate"]{background-position:0 50%}.svc-project-sprite[data-visual="a-measure"]{background-position:100% 50%}.svc-project-sprite[data-visual="a-material"]{background-position:0 100%}.svc-project-sprite[data-visual="a-complete"]{background-position:100% 100%}
 .svc-project-meta{font-size:13px;line-height:1.7;color:#747d76;margin:22px 0 8px}
 .svc-project-title{display:flex;justify-content:space-between;gap:15px;align-items:start}

@@ -81,12 +81,12 @@ function payload(type,id,raw){
 }
 function publicPayload(value){const p=JSON.parse(value);delete p.isActual;return p;}
 async function publicContent(env){
- await extra.cleanup(env);const admin=await adminRow(env);if(!admin)return legacy;
+ await extra.cleanup(env,true);const admin=await adminRow(env);if(!admin)return legacy;
  const rows=await env.DB.prepare("SELECT type,published FROM cms_posts WHERE status='published' AND published IS NOT NULL ORDER BY sort_order ASC,created DESC").all();
  return {projects:rows.results.filter(p=>p.type==='portfolio').map(p=>publicPayload(p.published)),stories:rows.results.filter(p=>p.type==='news').map(p=>publicPayload(p.published))};
 }
 function safeData(value){if(typeof value==='string')return escape(value).replace(/\n/g,'<br>');if(Array.isArray(value))return value.map(safeData);if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,safeData(v)]));return value;}
-const visual=(key,alt)=>key.startsWith('/media/')?'<img src="'+escape(key)+'" alt="'+escape(alt)+'" loading="lazy">':key==='photo'?'<img src="assets/hero.png" alt="'+escape(alt)+'" loading="lazy">':['office','popup'].includes(key)?'<img class="office-image" src="assets/'+key+'-3d.png" alt="'+escape(alt)+'" loading="lazy">':'<div class="cms-sprite '+escape(key)+'" role="img" aria-label="'+escape(alt)+'"></div>';
+const visual=(key,alt)=>key.startsWith('/media/')?'<img decoding="async" src="'+escape(key)+'" alt="'+escape(alt)+'" loading="lazy">':key==='photo'?'<img decoding="async" src="assets/hero-20261205.webp" srcset="assets/hero-768-20261205.webp 768w, assets/hero-1280-20261205.webp 1280w, assets/hero-20261205.webp 1800w" sizes="100vw" alt="'+escape(alt)+'" loading="lazy">':['office','popup'].includes(key)?'<img decoding="async" class="office-image" src="assets/'+key+'-3d-20261205.webp" alt="'+escape(alt)+'" loading="lazy">':'<div class="cms-sprite '+escape(key)+'" role="img" aria-label="'+escape(alt)+'"></div>';
 function projectCard(p){return '<a class="portfolio-item" data-id="'+escape(p.id)+'" data-category="'+escape(p.category)+'" data-style="'+escape(p.style)+'" data-search="'+escape([p.title,p.category,p.style,p.kind,p.lead,p.price?.unit,p.price?.total,...p.points].join(' ').toLowerCase())+'" href="portfolio.html?project='+encodeURIComponent(p.id)+'"><div class="portfolio-cover">'+visual(p.visual,p.title)+'</div><div class="portfolio-caption"><h2>'+escape(p.title)+'</h2><span aria-hidden="true">↗</span></div><p>'+escape([...new Set([p.category,p.style,p.kind].filter(Boolean))].join(' · '))+'</p></a>';}
 function newsCard(p){return '<a class="news-card" data-news-category="'+escape(p.category)+'" href="story.html?article='+encodeURIComponent(p.id)+'"><div class="news-visual">'+visual(p.visual,p.title)+'</div><div class="news-card-copy"><span class="page-meta">'+escape(p.category+' · '+p.time+' 읽기')+'</span><h2>'+escape(p.title)+'</h2></div></a>';}
 function featuredNews(content){return content.stories.slice(0,2).map((p,i)=>i===0?newsCard(p).replace('class="news-card"','class="news-feature"'):newsCard(p)).join('');}
@@ -149,6 +149,9 @@ export default {async fetch(request,env){
   if(path.startsWith('/api/'))return json({error:'찾을 수 없는 요청입니다.'},404);
   const assetURL=new URL(request.url);if(path==='/')assetURL.pathname='/index.html';else if(path==='/admin')assetURL.pathname='/admin.html';else if(['/admin-preview','/portfolios','/newsroom','/portfolio','/story','/about','/residential','/commercial','/office','/popup','/branding','/styling','/inquiry'].includes(path))assetURL.pathname=path+'.html';
   let response=await env.ASSETS.fetch(new Request(assetURL,request));
+  if(response.ok&&/^\/assets\/(?:services\/)?[\w-]+-20261205\.webp$/.test(path)){
+   response=new Response(response.body,response);response.headers.set('Cache-Control','private,max-age=31536000,immutable');
+  }
   if(['/admin','/admin.html','/admin-preview','/admin-preview.html'].includes(path)){response=new Response(response.body,response);response.headers.set('Cache-Control','no-store');response.headers.set('X-Content-Type-Options','nosniff');response.headers.set('Content-Security-Policy',"default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; frame-src 'self' https://www.youtube-nocookie.com; connect-src 'self'; form-action 'self'; base-uri 'self'");return response;}
   if(['/portfolios','/portfolios.html','/newsroom','/newsroom.html'].includes(path)&&response.ok){
    const content=await publicContent(env),rewriter=new HTMLRewriter();

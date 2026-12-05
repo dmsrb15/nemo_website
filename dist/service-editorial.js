@@ -15,7 +15,7 @@
    if(spriteKeys.has(p.visual)){
     const sprite=document.createElement('div');sprite.className='svc-project-sprite';sprite.dataset.visual=p.visual;sprite.setAttribute('role','img');sprite.setAttribute('aria-label',p.title);visual.append(sprite);
    }else{
-    const src=p.visual.startsWith('/media/')?p.visual:p.visual==='photo'?'/assets/hero.png':['office','popup'].includes(p.visual)?'/assets/'+p.visual+'-3d.png':null;
+    const src=p.visual.startsWith('/media/')?p.visual:p.visual==='photo'?'/assets/hero-20261205.webp':['office','popup'].includes(p.visual)?'/assets/'+p.visual+'-3d-20261205.webp':null;
     if(!src)continue;
     const img=document.createElement('img');img.src=src;img.alt=p.title;img.loading='lazy';img.decoding='async';visual.append(img);
    }

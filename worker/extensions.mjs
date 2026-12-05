@@ -1,5 +1,6 @@
 export function extensions({json,fail,readJSON,passwordHash,random,digest,cookie,createSession}){
  const RETENTION=30*86400000;
+ const publicCleanup=new WeakMap();
  async function actor(request,env){
   const token=request.headers.get('cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith('__Host-nemo_admin='))?.slice(18);
   if(!token||!/^[A-Za-z0-9_-]{43}$/.test(token))return null;
@@ -7,7 +8,14 @@ export function extensions({json,fail,readJSON,passwordHash,random,digest,cookie
   return row?{...row,role:row.id==='owner'?'master':'editor'}:null;
  }
  async function master(request,env){const user=await actor(request,env);if(!user)fail(401,'로그인이 필요합니다.');if(user.role!=='master')fail(403,'마스터 계정만 사용할 수 있습니다.');return user;}
- async function cleanup(env){
+ async function cleanup(env,throttle=false){
+  if(throttle){
+   const previous=publicCleanup.get(env.DB);
+   if(previous&&(previous.pending||previous.until>Date.now()))return previous.pending;
+   const state={until:0,pending:null};
+   state.pending=cleanup(env).then(()=>{state.until=Date.now()+60000;state.pending=null;},error=>{publicCleanup.delete(env.DB);throw error;});
+   publicCleanup.set(env.DB,state);return state.pending;
+  }
   const now=Date.now(),expired=await env.DB.prepare("SELECT id,payload,published FROM cms_posts WHERE status='archived' AND archived_at<=? LIMIT 50").bind(now-RETENTION).all();
   for(const row of expired.results){const ids=[...new Set(((row.payload||'')+(row.published||'')).match(/\/media\/[a-f0-9-]{36}/g)||[])].map(s=>s.slice(7));
    await env.DB.batch([...ids.map(id=>env.DB.prepare('INSERT OR IGNORE INTO cms_gc (id) SELECT ? WHERE EXISTS (SELECT 1 FROM cms_posts WHERE id=? AND status=? AND archived_at<=?)').bind(id,row.id,'archived',now-RETENTION)),env.DB.prepare('DELETE FROM cms_views WHERE post_id=?').bind(row.id),env.DB.prepare("DELETE FROM cms_posts WHERE id=? AND status='archived' AND archived_at<=?").bind(row.id,now-RETENTION)]);

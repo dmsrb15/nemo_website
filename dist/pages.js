@@ -2,7 +2,7 @@
   const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
   const content=window.NEMO_CONTENT;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const visual=(key,alt,lazy=true)=>key?.startsWith('/media/')?`<img src="${key}" alt="${alt}" ${lazy?'loading="lazy"':''}>`:(key==='office'||key==='popup')?`<img class="office-image" src="assets/${key}-3d.png" alt="${alt}" ${lazy?'loading="lazy"':''}>`:key==='photo'?`<img src="assets/hero.png" alt="${alt}" ${lazy?'loading="lazy"':''}>`:`<div class="atlas ${key}" role="img" aria-label="${alt}"></div>`;
+  const visual=(key,alt,lazy=true)=>key?.startsWith('/media/')?`<img decoding="async" src="${key}" alt="${alt}" ${lazy?'loading="lazy"':''}>`:(key==='office'||key==='popup')?`<img decoding="async" class="office-image" src="assets/${key}-3d-20261205.webp" alt="${alt}" ${lazy?'loading="lazy"':''}>`:key==='photo'?`<img decoding="async" src="assets/hero-20261205.webp" srcset="assets/hero-768-20261205.webp 768w, assets/hero-1280-20261205.webp 1280w, assets/hero-20261205.webp 1800w" sizes="100vw" alt="${alt}" ${lazy?'loading="lazy"':''}>`:`<div class="atlas ${key}" role="img" aria-label="${alt}"></div>`;
   const mode=document.body.dataset.page;
   $$('.page-header nav a').forEach(a=>{if(a.getAttribute('href') === (mode==='portfolio'?'portfolios.html':mode==='story'?'newsroom.html':mode+'.html'))a.setAttribute('aria-current','page');});
   const toggle=$('.page-menu-toggle');
