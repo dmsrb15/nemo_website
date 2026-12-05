@@ -1,0 +1,46 @@
+{
+  "rewrites": [
+    {
+      "source": "/interior/",
+      "destination": "/interior/index.html"
+    },
+    {
+      "source": "/interior/portfolio",
+      "destination": "/api/support?__nemo_interior=public&type=portfolio"
+    },
+    {
+      "source": "/interior/portfolio.html",
+      "destination": "/api/support?__nemo_interior=public&type=portfolio"
+    },
+    {
+      "source": "/interior/story",
+      "destination": "/api/support?__nemo_interior=public&type=news"
+    },
+    {
+      "source": "/interior/story.html",
+      "destination": "/api/support?__nemo_interior=public&type=news"
+    },
+    {
+      "source": "/interior/:page(about|residential|commercial|office|popup|branding|styling|portfolios|newsroom|inquiry)",
+      "destination": "/interior/:page.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/interior",
+      "destination": "/interior/",
+      "statusCode": 307
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "nemointerior.com"
+        }
+      ],
+      "destination": "/interior/",
+      "statusCode": 307
+    }
+  ]
+}
